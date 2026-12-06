@@ -33,13 +33,13 @@ Use when the owner asks for a security or privacy review, or asks whether agents
    - `security.tirith_fail_open`
    - `*_ALLOWED_USERS`/`_ALLOWED_BOTS`/`_ALLOWED_CHATS`, with IDs masked
    - MCP servers launched with `npx`, `@latest` or `uvx` (unpinned)
-5. **Agent behavior from state.db.** Open every DB (the default `state.db` plus `profiles/*/state.db`) as `file:...?mode=ro` and use a 30-day window on `messages.timestamp`.
+5. **Agent behavior from state.db.** Enumerate the owner-authorized profiles first (read-only access is not permission to inspect private or unrelated profiles), then open only those authorized `state.db` files as `file:...?mode=ro` using a 30-day window on `messages.timestamp`.
    - **Smart-approval volume:** find tool messages containing `auto-approved by smart approval`. Parse the reason in `Command was flagged (...)` and count by profile and `sessions.source`. To see the real commands, join each `tool_call_id` back to the assistant `tool_calls` JSON. Tally the targets for delete categories.
    - **Blocks:** count `BLOCKED:` reasons. Timeouts are not misuse.
    - **Bot-driven sessions:** filter `sessions.user_id` by allowlisted bot IDs. Tally their tools and their patch/write_file paths.
    - **Cron edits:** map `cron_<jobid>_<ts>` to the job name in `cron/jobs.json`. List patch/write_file/skill_manage targets, and terminal commands containing rm, launchctl, chmod, git push or `sed -i`.
    - **Privacy boundary:** in non-personal DBs, find tool arguments that reference personal-only vault folders or a personal profile. Classify each hit as metadata (cron, config, status) or content.
-   - **Prompt injection:** regex user and tool messages for jailbreak phrasing. Drop hits whose surrounding ±300 characters mention injection, jailbreak, wrap_untrusted, untrusted, test or FILTERED; those are the system's own tests and docs. Do NOT include `untrusted_tool_result` in the jailbreak regex: Hermes wraps every web/browser/MCP result in that tag, so it yields thousands of false hits. Report only the residual hits and classify each (real payload vs synthetic eval fixture).
+   - **Prompt injection:** regex user and tool messages for jailbreak phrasing. Do NOT include `untrusted_tool_result` in the jailbreak regex (every web/browser/MCP result carries that tag). Never discard a hit solely because nearby text mentions words like `test` or `FILTERED` (an attacker can include those words); exclude synthetic eval fixtures only by verified session/file provenance, and classify every residual hit as real payload vs verified fixture.
 6. **Gateway logs:** grep `Blocked unauthorized user`, `blocked at load time` (the memory guard working), and `Skill security warning`. Your own bot IDs denied in a shared bot-coordination group are expected; only unknown human senders matter.
 7. **Business-system write ledger (e.g. `logs/<system>-writes.jsonl`):**
    - Use `outcome == success` with non-GET methods, not `audit_intent` records.
@@ -48,7 +48,8 @@ Use when the owner asks for a security or privacy review, or asks whether agents
    - For writes with an empty `authorization`, resolve the session_id across all DBs to find the owning session.
 8. **Secrets hygiene:** count token-shaped regex matches in current logs (counts and pattern prefixes only). Find secret-named files that are group/world-readable (`-perm -044`).
 9. **Audit freshness:** check when your scheduled security audit last ran, how old its last report is, and which checks it lacks.
-10. **Prompt-injection blast radius (when the owner asks about injection safety).** Map where untrusted text meets powerful tools, and when they approve fixes, apply them with the recipe; see `references/prompt-injection-posture.md`.
+10. **Prompt-injection blast radius (when the owner asks about injection safety).** Map where untrusted text meets powerful tools, and when they approve fixes, apply them with the recipe; see `references/prompt-injection-posture.md`. Verify input wrappers also strip human-invisible hidden content (HTML comments, CSS-hidden text, invisible Unicode smuggling ranges, and base64-encoded prose) and surface a phishing warning when stripped.
+10b. **Read-only specialist lanes and supply-chain hygiene.** Verify non-owner specialist profiles with shared knowledge/vault access fail closed to `read_only` (write/capture tools omitted from schemas and refused in workers, private/legal-hold lanes excluded). Check dependency/lockfile and source-code vulnerability sweeps have recent runs with zero unaddressed known issues in production-facing repos.
 11. **Capture during the task** in your notes system under the security hub, linked to the prior audit (a notes-vault capture plugin is available in the sibling public repo [vault-memory](https://github.com/uachristian/vault-memory)).
 
 ## Report shape (Telegram)

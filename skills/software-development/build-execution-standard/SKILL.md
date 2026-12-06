@@ -20,6 +20,17 @@ Orchestrator and builder profiles load this for authorized substantial software 
 
 Standing build process for **the orchestrator and authorized builder profiles**, across their authorized projects. Safety, accuracy, and verified execution come first; optimize elapsed time through early proof and useful parallel work. No authority expansion: profile privacy, tool limits, project instructions and exact owner approvals remain binding. Do not install this in other specialists or turn ordinary triage/cron work into a software build.
 
+**Build and review order (basics before hardening):**
+- **Working vertical slice first:** wire and prove the thinnest real end-to-end path (real caller to real output with real flags and packaging) before adding defensive edge-case layers or isolated helper libraries; never build unwired libraries more than one step ahead of their real caller.
+- **Basics-first review order:** run **Pass 1 (Basics)** — happy path end to end, real flags/packaging, obvious defaults, semantics, and copy, no overcomplication — BEFORE **Pass 2 (Security and edge cases)**.
+- **Bounded review loops and frozen backlog:** state the threat model explicitly in review briefs; hard-cap autonomous review/fix loops at 2 fix rounds for honest-run MEDIUM+ findings (ship with documented residuals or escalate one owner design question instead of spinning); freeze LOW findings in a backlog rather than opening new rounds.
+- **Tiered testing:** builders run focused tests for changed code; the parent runs fast affected tests per lane; the full suite runs once at merge; reviewers read diffs and run targeted probes rather than re-running full suites.
+- **Gate independence and test integrity:** keep test runners and policy checks outside the builder's edit scope; verify collected test count does not drop below base and reject unwaived test deletions, skip hacks, or failure-masking pipes.
+- **Acting-path rules:** place binding MUST/NEVER rules in the repo's `AGENTS.md` and `docs/OWNER-DECISIONS.md` (with the owner's verbatim words) backed by a test, refusing script, or named checklist step — never only in a wiki or chat transcript.
+- **Provenance on handed-on facts:** numbers, metrics, and status claims in briefs or reviews carry command + commit + time (or `file:line` + commit), or are explicitly marked `UNVERIFIED`.
+- **Ground-truth calibration before UI polish:** for pricing, estimation, or decision tools, validate against a blind historical corpus (never agent-authored drafts) before rolling out UI.
+- **Early vertical-slice checkpoint for subagents:** require integration workers to write and run a minimal 1-test skeleton against the real target within their first few turns instead of exhausting their budget reading code.
+
 Use this proactively without the owner reminding you. Keep shared guidance/templates here; discover project-specific commands in the actual repo. Do not create a repo-specific pilot to implement a system-wide process improvement. No new orchestration service, cron, provider, permission, or restart is implied.
 
 ## 1. Freeze outcome and adapter
@@ -74,7 +85,7 @@ Use `templates/build-closeout.md` and maintain the build contract at milestones.
 
 Keep temporary progress in the authorized repo/task handoff, not persistent memory. For delayed or resumed work, use operational-change-control’s mission-handoff template and result-reconciliation reference: match mission, scope, candidate and worker; record incorporation only after parent verification. A stale security finding still requires current reproduction. Preserve exact candidate, dirty ownership, commands/exits, required reviewer status, blockers, rollback and next command before context rollover. Do not re-dispatch unchanged timeouts; preserve partial work and finish the shortest safe path.
 
-Verify all acceptance IDs, source/artifact identity, reviews, rollback readiness and only-owned temporary cleanup before DONE. Distinguish built, tested, reviewed, deployed and live-verified. External writes need exact readback; plans, stubs, green subsets and child summaries are not completion. Stop once approved gates pass.
+Separate **release verified** (exact-tip tests, review, and live verification green) from **closeout pending** (inventory/catalog updates and follow-up hygiene) so housekeeping does not block or obscure the release verdict. A new automated system is not done until it has an explicit healthy rule and at least one verified runtime outcome receipt. Verify all acceptance IDs, source/artifact identity, reviews, rollback readiness and only-owned temporary cleanup before DONE. Distinguish built, tested, reviewed, deployed and live-verified. External writes need exact readback; plans, stubs, green subsets and child summaries are not completion. Stop once approved gates pass.
 
 ## Supporting material
 

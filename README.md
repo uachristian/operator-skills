@@ -1,6 +1,6 @@
 # operator-skills
 
-A curated set of 29 agent skills that encode an operator's discipline for
+A curated set of 33 agent skills that encode an operator's discipline for
 **building, reviewing, changing, and running** software and automations safely.
 They were distilled from a single operator's day-to-day use of an AI agent fleet
 and sanitized for public use: business, person, and host specifics are replaced
@@ -19,10 +19,12 @@ See [INDEX.md](INDEX.md) for the full list with "when to use" triggers.
   test-isolation debugging, `upstream-open-source-contributions`.
 - **Adversarial release reviews** — dependency/lockfile, data-boundary,
   credential rotation, external-action wrappers, release-artifact integrity,
-  one-shot approval authority, evidence-bound analysis.
+  verifier/proof pipelines, one-shot approval authority, evidence-bound analysis.
 - **Operations and change control** — change control, backups with recovery
   proof, reliability/SRE lanes, security/privacy audits, read-only third-party API
-  audits, webhook-driven runs, fleet observers.
+  audits, webhook-driven runs, resilient document indexing, production data
+  migrations, sealed-profile runtime installs, skill-library curation, and
+  multi-session coordination.
 - **Planning and review** — operational-state review, project-portfolio audits,
   founder launch gates, GitHub workflows including a public-push privacy gate.
 

@@ -50,9 +50,10 @@ It should not silently become the owner of business workflows, customer communic
    - Daily full report: no-agent, delivered to origin.
    - Critical watchdog: no-agent, frequent, silent on empty stdout.
 
-5. **Monitor manifests**
+5. **Monitor manifests and outcome receipts**
    - Put explicit endpoint checks in `<ops-profile-home>/monitors.d/*.json`.
    - Add monitors for dashboards, webhook receivers, tunnels, service ports, or integration health endpoints.
+   - Prefer **deterministic checks + structured outcome receipts** over chatty LLM observer crons. Process exit code 0 only proves a script terminated, not that the business outcome succeeded. Each critical job should emit a compact outcome receipt (timestamp, scope, counts, pass/fail) and silence or stale receipts should surface as `UNKNOWN`, never implicitly healthy.
 
 ## Auto-discovery requirement
 
@@ -88,9 +89,9 @@ Safe default:
 7. Distinguish intentional future `first_run_pending` jobs from actual script-resolution failures.
 
 
-## Unattended overnight repairs
+## Unattended overnight repairs (optional local pattern)
 
-When the owner wants maintenance that acts overnight without an approval tap, extend a narrow, allowlisted overnight repair runner; do NOT set `approvals.cron_mode` to approve. The plan is advisory input, never authority. New menu types need the owner's approval, a self-test case (reject + healthy control), a source update in the repair runner's own repo (manifest + CI), and reinstall with `cmp` readback. Running a live smoke of `apply` is safe only after the runner's dry-run mode shows the queue. A discovered `npm_ci` action that skips with "npm ls clean" means the cron error is stale (deps already restored) — the job clears on its next scheduled run.
+If your setup maintains a narrow, allowlisted overnight repair runner, extend that allowlist rather than setting `approvals.cron_mode` to approve. A repair plan is advisory input, never mutation authority, and a dry-run queue preview is not authorization to apply changes. Any new automated repair action needs explicit owner approval, a self-test (reject + healthy control), source/CI coverage in the runner's repo, and verified reinstall readback.
 
 ## Proposal-only overnight jobs (stale facts, disk space)
 

@@ -17,7 +17,7 @@ def _real_library_installed(name):
         return False
 ```
 
-Use `PathFinder` rather than `importlib.util.find_spec`, which trusts a stub's `__spec__` already in `sys.modules`. Per-test fakes should use `monkeypatch.setitem(sys.modules, ...)` so they're undone.
+Use `PathFinder` rather than `importlib.util.find_spec`, which trusts a stub's `__spec__` already in `sys.modules`. Also grep for every other site planting the same stub (`sys.modules["lib"]`, `sys.modules.setdefault("lib"`, `_ensure_<lib>_mock`): `setdefault` still inserts the fake whenever the real package has not been imported yet, so guard every insertion with `PathFinder` or scope per-test fakes with `monkeypatch.setitem(sys.modules, ...)` so they are undone cleanly.
 
 ## Tests that depended on the fake
 

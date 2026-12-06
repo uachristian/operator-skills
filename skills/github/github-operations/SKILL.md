@@ -111,7 +111,7 @@ When creating a private repo from a live Hermes profile or automation workspace,
 
 For curated mirrors such as `<private-skills-mirror>`, do not trust `git status` alone. A clean repo only proves the mirror has no local changes; it does **not** prove every new local skill reference was copied into the mirror. Before committing/closing out, compare each intended source artifact to its destination.
 
-If there are multiple local mirrors of the same private skills/profile repo, align secondary mirrors only after the canonical mirror has been committed and pushed. Save a backup first (`git diff > <backup-dir>/secondary-working-tree.diff` plus copies of untracked files), then `git fetch origin && git reset --hard origin/main && git clean -fd -- <expected-untracked-paths>`, and finally compare key files byte-for-byte against the canonical mirror. Do not hard-reset a dirty secondary mirror without preserving its diff/untracked files.
+If there are multiple local mirrors of the same private skills/profile repo, align secondary mirrors only after the canonical mirror has been committed and pushed. If the secondary mirror is dirty, stop and inspect it first rather than running a destructive reset; if you must reset a dirty secondary mirror, preserve the entire dirty state first (for example by copying the working tree into `<backup-dir>` or committing to a local backup branch — plain `git diff` drops binary file contents — and verifying the backup can be restored) before running `git fetch origin && git reset --hard origin/main && git clean -fd -- <expected-untracked-paths>`, and finally compare key files byte-for-byte against the canonical mirror.
 
 Comparison pattern:
 
@@ -212,6 +212,7 @@ If `pygount` is unavailable, use language-aware alternatives already present in 
 - Treating `visibility=PRIVATE` as sufficient push approval when the local branch already has an unreviewed ahead stack. A normal push publishes every reachable commit in `origin/<branch>..HEAD`, not only the newest task-scoped commit. Inspect the entire ahead range first; if it is outside scope, make the narrow local commit for durability but leave it unpushed and report the boundary.
 - Treating a closed PR as fully removed after deleting the fork branch. GitHub can retain frozen upstream `refs/pull/<PR>/head`; if sensitive data remains there, use the private vulnerability reporting flow or a maintainer/GitHub Support purge request. See `references/public-pr-exposure-remediation.md`.
 - Posting sensitive cleanup requests as public issues/comments. For private IPs, personal/business author identity, or operator details, route privately and avoid repeating the values publicly.
+- Retiring branches or handing a repo to a collaborator without verifying exact default-branch protection, open PRs, remote URLs, and clean working trees first. In multi-remote or multi-push-URL checkouts, list EVERY push destination (`git remote get-url --push --all <remote>`), require the expected single push URL (or check every listed destination), and verify `gh repo view <OWNER/REPO> --json visibility` against each destination immediately before pushing to any repo assumed to be private.
 
 ## Verification Checklist
 
